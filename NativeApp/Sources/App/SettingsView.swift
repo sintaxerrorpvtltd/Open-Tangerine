@@ -6,6 +6,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case general
     case appearance
     case conversion
+    case optimize
     case about
 
     var id: String { rawValue }
@@ -15,6 +16,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .general: return "General"
         case .appearance: return "Appearance"
         case .conversion: return "Formats"
+        case .optimize: return "Optimize"
         case .about: return "About"
         }
     }
@@ -24,6 +26,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .general: return "gearshape"
         case .appearance: return "paintbrush"
         case .conversion: return "arrow.triangle.2.circlepath"
+        case .optimize: return "wand.and.stars"
         case .about: return "info.circle"
         }
     }
@@ -124,6 +127,7 @@ struct SettingsView: View {
                         case .general: general
                         case .appearance: appearance
                         case .conversion: conversion
+                        case .optimize: OptimizerSettings()
                         case .about: about
                         }
                     }
@@ -151,6 +155,7 @@ struct SettingsView: View {
         case .general: return "A few thoughtful defaults. A smoother day."
         case .appearance: return "Make your workspace feel like yours."
         case .conversion: return "Find the balance between detail and size."
+        case .optimize: return "Lighter images. Faster pages."
         case .about: return "Small utility. Open possibilities."
         }
     }

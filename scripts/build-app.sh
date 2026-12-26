@@ -48,6 +48,15 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
+<key>NSServices</key><array><dict>
+<key>NSMenuItem</key><dict><key>default</key><string>Optimize Images</string></dict>
+<key>NSMessage</key><string>optimizeImagesService</string>
+<key>NSPortName</key><string>Open Tangerine</string>
+<key>NSRequiredContext</key><dict><key>NSApplicationIdentifier</key><string>com.apple.finder</string></dict>
+<key>NSSendFileTypes</key><array>
+<string>public.png</string><string>public.jpeg</string><string>com.compuserve.gif</string><string>public.svg-image</string><string>public.folder</string>
+</array>
+</dict></array>
 </dict></plist>
 PLIST
 mkdir -p "$app/Contents/Resources"
@@ -55,16 +64,32 @@ xcrun swiftc -module-cache-path "$module_cache" NativeApp/Sources/UI/BrandArtwor
 .build/make-icon "$PWD/.build/AppIcon.iconset"
 python3 scripts/package-icon.py .build/AppIcon.iconset "$app/Contents/Resources/AppIcon.icns"
 python3 scripts/package-pdf-editor.py "$app/Contents/Resources/PDFEditor"
+# Image optimizers: programs go to Helpers, everything that is not code goes to Resources.
+ARCHS="${archs[*]}" MACOSX_DEPLOYMENT_TARGET="$MIN_MACOS" bash scripts/build-optimizers.sh "$PWD/.build/optimizers-app"
+rm -rf "$app/Contents/Helpers" "$app/Contents/Resources/OptimizerLicenses"
+mkdir -p "$app/Contents/Helpers"
+helpers=()
+for tool in .build/optimizers-app/*; do
+  [[ -f "$tool" && -x "$tool" ]] || continue
+  cp "$tool" "$app/Contents/Helpers/"
+  helpers+=("$app/Contents/Helpers/$(basename "$tool")")
+done
+cp .build/optimizers-app/svgo.js "$app/Contents/Resources/svgo.js"
+cp -R .build/optimizers-app/licenses "$app/Contents/Resources/OptimizerLicenses"
 cp LICENSE "$app/Contents/Resources/GPL-3.0.txt"
 cp NativeApp/LICENSE "$app/Contents/Resources/Satsuma-MIT.txt"
 cp THIRD_PARTY_NOTICES.md "$app/Contents/Resources/THIRD_PARTY_NOTICES.md"
 # Developer trials use ad-hoc signing. Developer ID + notarization is required for trusted public distribution.
 if [[ -n "${DEVELOPER_ID_APPLICATION:-}" ]]; then
+  codesign --force --options runtime --timestamp --sign "$DEVELOPER_ID_APPLICATION" "${helpers[@]}"
   codesign --force --options runtime --timestamp --sign "$DEVELOPER_ID_APPLICATION" "$app"
 else
+  codesign --force --sign - "${helpers[@]}"
   codesign --force --sign - "$app"
 fi
 codesign --verify --deep --strict --verbose=2 "$app"
 test -x "$app/Contents/MacOS/OpenTangerine"
+"$app/Contents/Helpers/svgo" lossless NativeApp/Tests/Fixtures/Optimizer/drawing.svg .build/svgo-check.svg
+grep -q '<svg' .build/svgo-check.svg
 plutil -lint "$app/Contents/Info.plist"
 printf 'Built %s (%s, macOS %s+)\n' "$app" "$(xcrun lipo -archs "$app/Contents/MacOS/OpenTangerine")" "$MIN_MACOS"

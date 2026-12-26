@@ -32,6 +32,8 @@ final class ToolWindowManager: NSObject, NSWindowDelegate {
 
     func open(_ tool: ToolID, files: [URL]) {
         guard !files.isEmpty else { return }
+        // Optimizing has one shared window with a list that files are added to.
+        if tool == .optimizeImages { return OptimizerWindow.shared.show(adding: files) }
         let session = ToolSession(tool: tool, files: files)
         let root = ToolRootView(session: session)
             .environmentObject(AppSettings.shared)
@@ -123,6 +125,7 @@ struct ToolRootView: View {
         Group {
             switch session.tool {
             case .compress: CompressToolView(session: session)
+            case .optimizeImages: OptimizerView(session: .shared)
             case .editMetadata: MetadataToolView(session: session)
             case .editImage: EditImageToolView(session: session)
             case .frameImage: FrameImageToolView(session: session)
