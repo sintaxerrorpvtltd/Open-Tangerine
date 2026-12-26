@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         AppSettings.shared.applyAppearance()
         NSApp.applicationIconImage = BrandArtwork.image(size: 256)
         installStatusItem()
+        NSApp.servicesProvider = self
         UpdateChecker.shared.onAvailable = { [weak self] version in
             guard let version else {
                 self?.updateMenuItem?.title = "Check for Updates on Website…"
@@ -41,6 +42,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
+    /// Closing the app must not leave optimizers running in the background.
+    @MainActor
+    func applicationWillTerminate(_ notification: Notification) { OptimizerSession.shared.stop() }
+
     func application(_ application: NSApplication, open urls: [URL]) {
         radial.presentPicker(for: urls)
     }
@@ -55,6 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let menu = NSMenu()
         menu.addItem(withTitle: "Convert Files…", action: #selector(convertFiles), keyEquivalent: "o").target = self
         menu.addItem(withTitle: "Open Tool for Files…", action: #selector(openTool), keyEquivalent: "t").target = self
+        menu.addItem(withTitle: "Optimize Images…", action: #selector(optimizeImages), keyEquivalent: "i").target = self
         menu.addItem(withTitle: "File Actions…", action: #selector(fileActions), keyEquivalent: "a").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",").target = self
@@ -67,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Open Tangerine", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let symbols = ["Convert Files…": "arrow.triangle.2.circlepath", "Open Tool for Files…": "wrench.and.screwdriver",
-                       "File Actions…": "doc.on.doc", "Settings…": "gearshape", "About Open Tangerine": "info.circle",
+                       "Optimize Images…": ToolID.optimizeImages.symbol, "File Actions…": "doc.on.doc", "Settings…": "gearshape", "About Open Tangerine": "info.circle",
                        "Check for Updates on Website…": "arrow.clockwise", "Show Logs": "doc.text.magnifyingglass",
                        "Quit Open Tangerine": "power"]
         for entry in menu.items {
@@ -95,6 +101,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func openTool() {
         pickFiles { [weak self] urls in self?.radial.presentPicker(for: urls, advanced: true) }
+    }
+
+    @MainActor
+    @objc private func optimizeImages() { OptimizerWindow.shared.show() }
+
+    /// Finder → Services → Optimize Images. Declared under NSServices in Info.plist.
+    @MainActor
+    @objc func optimizeImagesService(_ pasteboard: NSPasteboard, userData: String, error: AutoreleasingUnsafeMutablePointer<NSString>) {
+        let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+        guard !urls.isEmpty else {
+            error.pointee = "No files were selected."
+            return
+        }
+        OptimizerWindow.shared.show(adding: urls)
     }
 
     private func pickFiles(_ completion: @escaping ([URL]) -> Void) {

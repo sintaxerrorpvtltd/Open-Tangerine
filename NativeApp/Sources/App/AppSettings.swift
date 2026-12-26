@@ -102,6 +102,10 @@ final class AppSettings: ObservableObject {
         didSet { defaults.set(compressionResizeLongEdge, forKey: "compressionResizeLongEdge") }
     }
 
+    @Published var optimizer: OptimizerPreferences {
+        didSet { optimizer.save(to: defaults) }
+    }
+
     @Published var outputLocation: OutputLocation {
         didSet { defaults.set(outputLocation.rawValue, forKey: "outputLocation") }
     }
@@ -144,6 +148,7 @@ final class AppSettings: ObservableObject {
         excludedApplications = defaults.dictionary(forKey: "excludedApplications") as? [String: String] ?? [:]
         compressionPreset = CompressionPreset(rawValue: defaults.string(forKey: "compressionPreset") ?? "") ?? .balanced
         compressionResizeLongEdge = defaults.integer(forKey: "compressionResizeLongEdge")
+        optimizer = OptimizerPreferences.load(from: defaults)
         outputLocation = OutputLocation(rawValue: defaults.string(forKey: "outputLocation") ?? "") ?? .besideOriginal
         revealInFinder = defaults.object(forKey: "revealInFinder") as? Bool ?? true
         notchSurface = NotchSurface(rawValue: defaults.string(forKey: "notchSurface") ?? "") ?? .black

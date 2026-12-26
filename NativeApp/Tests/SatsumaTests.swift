@@ -44,8 +44,8 @@ struct OpenTangerineTests {
             try expectEqual(ConversionMatrix.targets(for: .zip).count, 0)
         }
 
-        runner.test("25 advanced tools") {
-            try expectEqual(ToolID.total, 26)
+        runner.test("26 advanced tools") {
+            try expectEqual(ToolID.total, 27)
         }
 
         runner.test("no format converts to itself") {
@@ -183,6 +183,8 @@ struct OpenTangerineTests {
             try expect(!ToolID.compress.applies(to: [.jpg, .mp4]), "mixed categories")
             try expect(!ToolID.trimVideo.applies(to: [.gif]), "gif is not trimmable")
             try expect(ToolID.compress.applies(to: [.gif]), "gif compress")
+            try expect(ToolID.optimizeImages.applies(to: [.png, .jpg, .gif, .svg]), "optimize any mix of web images")
+            try expect(!ToolID.optimizeImages.applies(to: [.png, .heic]) && !ToolID.optimizeImages.applies(to: []), "optimize only web images")
             try expect(!ToolID.mergePDF.applies(to: [.docx, .docx]), "docx merge")
             try expect(ToolID.mergePDF.applies(to: [.pdf]), "start merge from one PDF")
             try expect(!ToolID.annotatePDF.applies(to: [.pdf, .pdf]), "edit one document at a time")

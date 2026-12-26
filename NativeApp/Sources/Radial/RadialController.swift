@@ -170,7 +170,8 @@ final class RadialController: DragMonitorDelegate {
             view.emptyMessage = "No tools for this selection"
         } else {
             let pdfTools: [ToolID] = formats.allSatisfy { $0 == .pdf } ? [.annotatePDF, .mergePDF, .organizePDF, .splitPDF] : []
-            view.items = pdfTools.filter { $0.applies(to: formats) }.map(RadialItem.init(tool:)) + ConversionMatrix.targets(for: formats).map(RadialItem.init(format:))
+            let quickTools = (pdfTools + [.optimizeImages]).filter { $0.applies(to: formats) }
+            view.items = quickTools.map(RadialItem.init(tool:)) + ConversionMatrix.targets(for: formats).map(RadialItem.init(format:))
             view.emptyMessage = count > 1 ? "No shared conversion for these files" : "No conversions available"
         }
     }

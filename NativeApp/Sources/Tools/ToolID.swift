@@ -8,6 +8,7 @@ enum ToolArity {
 
 enum ToolID: String, CaseIterable, Identifiable {
     case compress
+    case optimizeImages
     case editMetadata
     case editImage
     case frameImage
@@ -39,6 +40,7 @@ enum ToolID: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .compress: return "Compress"
+        case .optimizeImages: return "Optimize Images"
         case .editMetadata: return "Edit metadata"
         case .editImage: return "Edit photo"
         case .frameImage: return "Add a background"
@@ -70,6 +72,7 @@ enum ToolID: String, CaseIterable, Identifiable {
     var progressTitle: String {
         switch self {
         case .compress: return "Compressing"
+        case .optimizeImages: return "Optimizing"
         case .editMetadata: return "Editing metadata"
         case .editImage: return "Editing photo"
         case .frameImage: return "Adding background"
@@ -97,6 +100,7 @@ enum ToolID: String, CaseIterable, Identifiable {
     var radialLabel: String {
         switch self {
         case .compress: return "COMPRESS"
+        case .optimizeImages: return "OPTIMIZE"
         case .editMetadata: return "METADATA"
         case .editImage: return "EDIT"
         case .frameImage: return "ADD BG"
@@ -124,6 +128,7 @@ enum ToolID: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .compress: return "arrow.down.right.and.arrow.up.left"
+        case .optimizeImages: return "wand.and.stars"
         case .editMetadata: return "tag"
         case .editImage: return "slider.horizontal.3"
         case .frameImage: return "photo.artframe"
@@ -154,7 +159,7 @@ enum ToolID: String, CaseIterable, Identifiable {
         switch self {
         case .compress, .editMetadata:
             return [.image, .video, .audio, .document]
-        case .editImage, .frameImage, .cropImage, .redactImage, .resizeImage, .rotateImage, .createPDF, .createCollage:
+        case .optimizeImages, .editImage, .frameImage, .cropImage, .redactImage, .resizeImage, .rotateImage, .createPDF, .createCollage:
             return [.image]
         case .trimVideo, .cropVideo, .changeVideoSpeed, .joinVideos, .videoSnapshots, .splitVideo, .redactVideo:
             return [.video]
@@ -167,7 +172,7 @@ enum ToolID: String, CaseIterable, Identifiable {
 
     var arity: ToolArity {
         switch self {
-        case .compress, .editMetadata, .resizeImage, .rotateImage, .createPDF, .mergePDF: return .any
+        case .compress, .optimizeImages, .editMetadata, .resizeImage, .rotateImage, .createPDF, .mergePDF: return .any
         case .createCollage, .joinVideos: return .multiple
         default: return .single
         }
@@ -175,6 +180,8 @@ enum ToolID: String, CaseIterable, Identifiable {
 
     func applies(to formats: [FileFormat]) -> Bool {
         guard !formats.isEmpty else { return false }
+        // GIF counts as video elsewhere, but here it mixes freely with the other web formats.
+        if self == .optimizeImages { return formats.allSatisfy { [.png, .jpg, .gif, .svg].contains($0) } }
         let categories = Set(formats.map(\.category))
         guard categories.count == 1, let category = categories.first, self.categories.contains(category) else { return false }
         if category == .document {

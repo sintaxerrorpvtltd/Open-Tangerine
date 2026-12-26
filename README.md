@@ -79,6 +79,19 @@ Drag one PDF from Finder and hold **Shift**. Choose **Edit PDF** to add text, hi
 
 Choose **Merge** even with one file, then **Add PDFs…** and arrange the list; or drag several PDFs together. **Organize** rotates, duplicates, reorders or removes pages. **Split** extracts pages into separate files. Command opens the full tools list, including compression and metadata. The editor accepts a single PDF up to 128 MB. Annotations add content; they do not rewrite existing paragraphs, perform OCR or securely redact content. Windows/Linux use their existing desktop PDF tools.
 
+## Optimize images for the web on Mac (unreleased)
+
+Make PNG, JPEG, GIF and SVG files smaller with the tools and settings of [ImageOptim](https://imageoptim.com), built in and running only on this Mac.
+
+- Drag images and hold **Shift** or **Command**, then drop on **Optimize**. Or choose **Optimize Images…** in the menu bar and drop images or whole folders on the window. In Finder, right-click → **Services** → **Optimize Images**.
+- Several optimizers try each file and the smallest result wins. The window shows the size, savings and best tool for each file, and the total. **Again** tries harder; **Stop** leaves unfinished files alone.
+- Lossless by default: every visible pixel stays the same. Turn on **Lossy** for much smaller files and set JPEG, PNG and GIF quality in **Settings → Optimize**.
+- Copies named `photo optimized.png` are saved beside the originals. Turn on **Replace originals** to swap them in place; each original goes to the Trash and **Revert to Original** brings it back.
+- Comments, camera details and GPS location are removed. Photos keep their rotation, colours that depend on a profile stay correct, and animated GIF and PNG files keep their animation.
+- Limits: 100 MB and 100 megapixels per image. Large PNG files can take a minute at the default level. Guetzli and PNGCrush are included but off, as in ImageOptim. PNGOUT is proprietary, so it is used only if you have installed it.
+
+Included programs, versions and licences: [Vendor/Optimizers](Vendor/Optimizers/README.md).
+
 ## What changed in 0.1.10
 
 Every menu command now has an icon. Company branding is corrected to **Sintax Error Private Limited**. Drag hover updates continuously, and internal non-file drags no longer trigger the wheel. In **Settings → General → Excluded applications**, use **Add Application…** to disable drag shortcuts in CorelDRAW or any selected application; remove it to enable them again. Menu-bar file picking remains available. Successful notch results retract automatically after two seconds, including when hovered; failures remain visible so their message can be read.
@@ -124,20 +137,21 @@ Start with copies of ordinary files. Try PNG → JPEG, crop/resize, create a PDF
 | Area | Included implementation |
 |---|---|
 | Images | PNG, JPEG, HEIC, TIFF, BMP, WebP, AVIF and SVG input routes; quality settings; edit, crop, resize, rotate, visible redaction, background framing, collage, PDF creation |
+| Image optimization | Lossless or lossy PNG, JPEG, GIF and SVG compression for the web, for single files or folders; savings table, retry, stop, revert, metadata removal, effort and quality settings, Finder service |
 | Documents | PDF to text/images/DOCX; text to PDF/images/subtitles; PDF merge, split and page organization |
 | Media | Audio/video conversions; trim, split, join, crop, speed, snapshots, visible redaction, audio normalization/channel tools/bleeping/visualizer; many need FFmpeg |
 | Subtitles | SRT, VTT and text conversions |
 | File actions | Reveal in Finder, copy files, copy paths, duplicate, streaming SHA-256 checksum copied to clipboard |
 | Workflow | Batch jobs, cancellation, output naming, floating or notch progress, light/dark appearance, launch at login |
 
-The active format matrix describes **176 potential routes** and **25 tool types**. This is a catalogue, not a claim that every codec, tool or route has passed end-to-end tests. Archive routes are disabled in this trial. Optional codec availability varies by FFmpeg build.
+The active format matrix describes **176 potential routes** and **27 tool types**. This is a catalogue, not a claim that every codec, tool or route has passed end-to-end tests. Archive routes are disabled in this trial. Optional codec availability varies by FFmpeg build.
 
 ## Limitations
 
 - Not full Tangerine parity: no AI background removal, OCR, translation, universal Office conversion, watch folders, undo history or plugin installer yet.
 - Background framing adds a background; it does not remove the existing one.
 - Archive conversion is intentionally disabled until bounded extraction, traversal/link defenses and isolation are implemented.
-- Native image loading is limited to 100 MB / 40 megapixels. Animated/multipage image behavior needs further work; use single-frame images for this trial.
+- Native image loading is limited to 100 MB / 40 megapixels. Animated/multipage image behavior needs further work; use single-frame images for this trial. Optimize Images is separate: it supports animated GIF and PNG, up to 100 MB / 100 megapixels.
 - This is not a security-certified sanitizer. Metadata editing and visible redaction should not be relied on to anonymize sensitive documents. Review exported files.
 - Heavy native operations can temporarily block the interface. Cancellation is best-effort for external processes. Worker isolation and timeouts are release gates.
 - No App Sandbox, notarization, automatic updates, Intel-specific verification or complete accessibility audit yet.

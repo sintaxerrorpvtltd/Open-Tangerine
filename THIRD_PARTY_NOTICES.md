@@ -12,6 +12,16 @@ The native app is substantially based on Satsuma's Swift implementation. Open Ta
 
 AppKit, SwiftUI, ImageIO, PDFKit, AVFoundation, CoreImage, CryptoKit and related system frameworks are provided by macOS. They are not redistributed separately.
 
+## ImageOptim
+
+Source: https://github.com/ImageOptim/ImageOptim. Copyright (c) Kornel Lesiński and contributors. GPL version 2 or later.
+
+Optimize Images (`NativeApp/Sources/Optimizer`) is a Swift port of ImageOptim's optimization pipeline: the choice and order of tools, their arguments, quality and level settings, limits and defaults. No ImageOptim artwork or name is used in the app, and this project is not affiliated with ImageOptim.
+
+## Image optimizers
+
+The Mac app includes AdvPNG, Gifsicle, Guetzli, JpegOptim, MozJPEG's jpegtran, OxiPNG, PNGCrush, pngquant with libimagequant, ZopfliPNG and SVGO. They are separate programs in `Contents/Helpers`, started as their own processes. Their complete corresponding source, except for OxiPNG (MIT, release binaries), is in `Vendor/Optimizers`, with versions, origins and licences listed in its README. The packaged app contains every licence text in `Contents/Resources/OptimizerLicenses`. PNGOUT is proprietary and not included.
+
 ## Optional external programs
 
 FFmpeg is located on the user's machine and invoked as a separate executable. It is not bundled. Its build-specific LGPL/GPL and codec obligations must be reviewed before distributing a future bundled binary. macOS command-line utilities are supplied by the operating system.
